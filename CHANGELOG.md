@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.17.1 (2026-12-17)
+
+### Security
+- Five locked dependencies move to patched versions, closing all 15 open Dependabot alerts. The release binaries bundle these packages, so a binary older than this release still carries the old versions; download this one. An install from source picks them up on `uv sync`.
+  - `certifi` 2026.4.22 → 2026.10.19 (critical, CVE-2026-144304): the old bundle trusts emSign root CAs whose intermediate CA keys were compromised. This is the trust store behind every HTTPS call to Jira and Confluence.
+  - `urllib3` 2.7.0 → 2.8.0 (2 high, 1 medium): HTTPS proxy TLS configuration could be ignored or overridden (CVE-2026-97687), and a server could exhaust memory or loop forever through chunked responses (CVE-2026-97689, CVE-2026-97688).
+  - `soupsieve` 2.8.4 → 4.0 (2 high, 4 medium): denial of service in CSS selector compilation and matching. It is installed as a dependency of BeautifulSoup; this CLI searches with `find_all` and passes no CSS selectors, so it does not run the affected code.
+  - `oauthlib` 3.3.1 → 4.0.1 (2 high, 2 medium): flaws in OAuth server-side endpoints. It is installed as a dependency of `atlassian-python-api`; this CLI authenticates with tokens and runs none of those endpoints.
+  - `setuptools` 83.0.0 → 84.1.0 (low): a Windows path escape during legacy wheel installation. Build-time only, through PyInstaller.
+
+No code changed. `soupsieve` and `oauthlib` are major-version bumps; the test suite, a PyInstaller build, and live export, search and page moves against Confluence Data Center 9.2.26 all pass on the new versions.
+
 ## v2.17.0 (2026-12-17)
 
 ### Added
