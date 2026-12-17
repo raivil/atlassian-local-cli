@@ -153,3 +153,26 @@ class TestCliParsing:
         with pytest.raises(SystemExit) as exc_info:
             main()
         assert exc_info.value.code == 2
+
+    @patch("atlassian_local_cli.cli.wiki_move")
+    def test_wiki_move_parses_a_new_parent(self, mock_handler):
+        sys.argv = ["atlassian-local-cli", "wiki-move", "12345", "--parent", "678"]
+        main()
+        args = mock_handler.call_args[0][0]
+        assert (args.page_id, args.parent, args.before, args.after) == ("12345", "678", None, None)
+        assert args.allow_exposure is False
+
+    @patch("atlassian_local_cli.cli.wiki_move")
+    def test_wiki_move_parses_sibling_position_and_exposure_flag(self, mock_handler):
+        sys.argv = ["atlassian-local-cli", "wiki-move", "12345", "--before", "678", "--allow-exposure"]
+        main()
+        args = mock_handler.call_args[0][0]
+        assert (args.parent, args.before, args.after) == (None, "678", None)
+        assert args.allow_exposure is True
+
+    @pytest.mark.parametrize("destination", [[], ["--parent", "1", "--after", "2"]])
+    def test_wiki_move_needs_exactly_one_destination(self, destination):
+        sys.argv = ["atlassian-local-cli", "wiki-move", "12345", *destination]
+        with pytest.raises(SystemExit) as exc_info:
+            main()
+        assert exc_info.value.code == 2

@@ -185,6 +185,11 @@ atlassian-local-cli wiki-comment-delete 12346 --yes
 atlassian-local-cli wiki-create SPACE "Page Title" content.md
 atlassian-local-cli wiki-create SPACE "Page Title" content.md --parent 12345
 
+# Move a page (the page's children move with it)
+atlassian-local-cli wiki-move 12345 --parent 678         # last child of page 678
+atlassian-local-cli wiki-move 12345 --before 679         # just above sibling 679
+atlassian-local-cli wiki-move 12345 --after 679          # just below sibling 679
+
 # Delete a page (moves to trash; --yes is required)
 atlassian-local-cli wiki-delete 12345 --yes
 atlassian-local-cli wiki-delete 12345 --yes --cascade    # also delete child pages
@@ -207,6 +212,21 @@ because stdout has no directory to download into. Without the flag, export is
 unchanged and image links stay absolute. A file the page references but doesn't
 own is named on stderr rather than skipped quietly, and `wiki-update` warns
 before uploading an image whose file is missing from disk.
+
+`wiki-move` does what the web UI's move dialog does (it posts to the same
+`movepage.action`): `--parent` re-parents, `--before`/`--after` place the page
+beside a sibling, which also moves it under that sibling's parent. The page's
+children move with it and its version number does not change. That action answers HTTP 200 even when it refuses, so `wiki-move`
+reads the answer for errors, waits for the server's move task, then re-reads the
+page and fails unless it sits under the expected parent. The output names the
+old and new location, which is what you need to move it back.
+
+A page inherits view restrictions from its ancestors, and its space's permissions
+on top. `wiki-move` refuses a move that takes the page out from under an ancestor
+that restricts viewing, or into another space, because the page and its children
+could become visible to more people; pass `--allow-exposure` to move anyway.
+Verified on Confluence Data Center 9.2 within one space. A move into another
+space is sent the same way but has not been tested live, and Cloud is untested.
 
 `wiki-search` returns, per hit, the content id (what `wiki-export` takes), type,
 space key, last-modified date, URL and a plain-text excerpt; `--json` gives the
@@ -485,6 +505,7 @@ make wiki-comments PAGE=12345 LOCATION=footer
 make wiki-comment PAGE=12345 BODY="Looks right to me"
 make wiki-comment-delete COMMENT=12346 YES=1
 make wiki-create SPACE=DEV TITLE="My Page" INPUT=page.md
+make wiki-move PAGE=12345 PARENT=678
 make wiki-delete PAGE=12345 YES=1
 make wiki-raw PAGE=12345 FORMAT=storage MACROS=1
 

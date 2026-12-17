@@ -1,4 +1,4 @@
-.PHONY: setup build clean test test-cov wiki-export wiki-attachments wiki-attach wiki-attachment-delete wiki-search wiki-comments wiki-comment wiki-comment-delete wiki-raw wiki-update wiki-create wiki-delete jira-create jira-link-epic jira-get jira-my-tasks jira-transition jira-update jira-me jira-open jira-search jira-comment jira-comments jira-comment-update jira-comment-delete jira-link jira-unlink jira-link-types jira-worklog jira-sprints jira-sprint-add jira-sprint-issues jira-clone jira-delete jira-epics jira-epic-issues context-add context-list context-current context-use context-unset context-show
+.PHONY: setup build clean test test-cov wiki-export wiki-attachments wiki-attach wiki-attachment-delete wiki-search wiki-comments wiki-comment wiki-comment-delete wiki-raw wiki-update wiki-create wiki-move wiki-delete jira-create jira-link-epic jira-get jira-my-tasks jira-transition jira-update jira-me jira-open jira-search jira-comment jira-comments jira-comment-update jira-comment-delete jira-link jira-unlink jira-link-types jira-worklog jira-sprints jira-sprint-add jira-sprint-issues jira-clone jira-delete jira-epics jira-epic-issues context-add context-list context-current context-use context-unset context-show
 
 # All atlassian-local-cli invocations. Pass CONTEXT=<name> on any target
 # to override the active context just for that command.
@@ -78,6 +78,11 @@ wiki-create: ## Create a wiki page. Usage: make wiki-create SPACE=<key> TITLE="<
 	@if [ -z "$(TITLE)" ]; then echo "Error: TITLE is required."; exit 1; fi
 	@if [ -z "$(INPUT)" ]; then echo "Error: INPUT is required."; exit 1; fi
 	$(CLI) wiki-create $(SPACE) "$(TITLE)" $(INPUT) $(if $(PARENT),--parent $(PARENT))
+
+wiki-move: ## Move a wiki page. Usage: make wiki-move PAGE=<page_id> PARENT=<page_id> | BEFORE=<page_id> | AFTER=<page_id> [ALLOW_EXPOSURE=1]
+	@if [ -z "$(PAGE)" ]; then echo "Error: PAGE is required."; exit 1; fi
+	@if [ -z "$(PARENT)$(BEFORE)$(AFTER)" ]; then echo "Error: one of PARENT, BEFORE or AFTER is required."; exit 1; fi
+	$(CLI) wiki-move $(PAGE) $(if $(PARENT),--parent $(PARENT)) $(if $(BEFORE),--before $(BEFORE)) $(if $(AFTER),--after $(AFTER)) $(if $(ALLOW_EXPOSURE),--allow-exposure)
 
 wiki-delete: ## Delete a wiki page. Usage: make wiki-delete PAGE=<page_id> YES=1 [CASCADE=1]
 	@if [ -z "$(PAGE)" ]; then echo "Error: PAGE is required."; exit 1; fi

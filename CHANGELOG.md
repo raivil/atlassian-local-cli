@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.17.0 (2026-12-17)
+
+### Added
+- `wiki-move` moves a Confluence page: `--parent <id>` makes it the last child of another page, `--before <id>` / `--after <id>` place it beside a sibling (and under that sibling's parent). Before this the CLI could not move a page at all, which an agent reported as a gap. The page's children move with it. It uses the same `movepage.action` as the web UI's move dialog, so the page's version does not change.
+
+That action answers HTTP 200 even when it refuses: with a JSON error list, or with its HTML "Not Permitted" page. `wiki-move` reads the answer for errors, waits for the server's move task, then re-reads the page and fails unless it sits under the expected parent. The output names the old and the new location, so a move can be undone.
+
+Refused before anything is sent: an id that is not a page (comment ids look the same), a page moved relative to itself, and a target inside the page being moved. Also refused: a move that takes the page out from under an ancestor that restricts viewing, and a move into another space. Pages inherit view restrictions from their ancestors and permissions from their space, so either move can make the page and its children visible to more people; `--allow-exposure` moves anyway and warns.
+
+Verified live on Confluence Data Center 9.2.26 within one space: all three positions, each refusal, and an unchanged version number. A target in another space is sent the same way but was not tested live. Cloud is untested.
+
 ## v2.16.1 (2026-11-13)
 
 ### Fixed

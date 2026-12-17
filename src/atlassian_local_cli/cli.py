@@ -59,6 +59,7 @@ from .wiki import (
     wiki_update,
 )
 from .wiki_comments import wiki_comment, wiki_comment_delete, wiki_comments
+from .wiki_move import wiki_move
 from .wiki_search import wiki_search
 
 
@@ -337,6 +338,16 @@ def main():
     p.add_argument("page_id", help="Confluence page ID")
     p.add_argument("input_file", help="Markdown file to upload")
     p.set_defaults(func=wiki_update)
+
+    p = subparsers.add_parser("wiki-move", help="Move a Confluence page under another page, or reorder it")
+    p.add_argument("page_id", help="Confluence page ID")
+    dest = p.add_mutually_exclusive_group(required=True)
+    dest.add_argument("--parent", metavar="PAGE_ID", help="Make the page the last child of this page")
+    dest.add_argument("--before", metavar="PAGE_ID", help="Place the page just above this sibling")
+    dest.add_argument("--after", metavar="PAGE_ID", help="Place the page just below this sibling")
+    p.add_argument("--allow-exposure", action="store_true",
+                   help="Move even when the page changes space or leaves an ancestor that restricts viewing")
+    p.set_defaults(func=wiki_move)
 
     p = subparsers.add_parser("wiki-delete", help="Delete a Confluence page (moves to trash)")
     p.add_argument("page_id", help="Confluence page ID")
